@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+    <h1>Welcome {{ user }} 👋</h1>
+
+    <input type="text" id="url" placeholder="Enter website URL">
+    <button onclick="checkStatus()">Check Status</button>
+
+    <p id="result"></p>
+</div>
+
+<script>
+function checkStatus() {
+    let url = document.getElementById("url").value;
+
+    fetch("/check", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({url: url})
+    })
+    .then(res => res.json())
+    .then(data => {
+        let result = document.getElementById("result");
+
+        if (data.status == 200) {
+            result.innerHTML = "✅ Website is UP (200 OK)";
+            result.style.color = "lightgreen";
+        } 
+        else if (data.status == "Error") {
+            result.innerHTML = "❌ Invalid URL";
+            result.style.color = "red";
+        } 
+        else {
+            result.innerHTML = "⚠️ Website DOWN (Status: " + data.status + ")";
+            result.style.color = "orange";
+        }
+    });
+}
+</script>
+{% endblock %}
